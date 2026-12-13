@@ -95,7 +95,7 @@ def build_dataset(
         tv.append(tg["trailing_vol"].to_numpy()[idx])
         ev.append(tg["ewma_vol"].to_numpy()[idx])
         if b is not None:
-            rg.append((b.reindex(b.index.union(feats.index)).ffill().reindex(feats.index).to_numpy()[idx] > 0))
+            rg.append(b.reindex(b.index.union(feats.index)).ffill().reindex(feats.index).to_numpy()[idx] > 0)
         else:
             rg.append(np.ones(len(idx), dtype=bool))
     order = np.argsort(np.concatenate(ds), kind="stable")

@@ -53,7 +53,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
-ignore = ["B008", "E501"]
+ignore = ["B008", "E501", "E741"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

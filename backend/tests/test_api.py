@@ -48,8 +48,9 @@ def test_provider_outage_without_cache_is_reported(client, us_universe):
     r = client.get(f"{API}/instruments/{us_universe['b'].id}/history", headers=h)
     assert r.status_code == 502
     assert r.json()["error"]["code"] == "provider_error"
+    assert "simulated outage" in r.json()["error"]["details"]["provider_error"]
     health = {p["provider"]: p for p in client.get(f"{API}/health/data-providers").json()}
-    assert "fake" not in health or True  # fake is test-only and not part of the public registry listing
+    assert health["fake"]["status"] in {"degraded", "down"} and health["fake"]["consecutive_failures"] >= 1
 
 
 def test_watchlist_crud(client, us_universe):

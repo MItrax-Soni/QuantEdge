@@ -5,8 +5,8 @@ import pandas as pd
 import pytest
 
 from app.backtesting.engine import BacktestSettings, CostModel, run_backtest
-from app.strategies.definitions import generate_signals, validate_params
 from app.core.errors import ValidationFailed
+from app.strategies.definitions import generate_signals, validate_params
 
 
 def bars_from(opens, closes, start="2024-01-02"):
