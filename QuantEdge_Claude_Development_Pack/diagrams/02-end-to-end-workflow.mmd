@@ -1,0 +1,19 @@
+flowchart TD
+ A[Sign in] --> B[Choose India or US]
+ B --> C[Select instrument]
+ C --> D[Inspect price history and indicators]
+ D --> E{Research}
+ E --> F[Forecast model]
+ E --> G[Configure strategy]
+ F --> H[Review uncertainty and evaluation]
+ G --> I[Set entry, exit and sizing]
+ H --> I
+ I --> J[Configure backtest]
+ J --> K[Run historical simulation]
+ K --> L[Review trades, metrics and risk]
+ L --> M{Ready to simulate?}
+ M -->|No| I
+ M -->|Yes| N[Open paper account]
+ N --> O[Submit virtual order]
+ O --> P[Update ledger and positions]
+ P --> Q[Monitor portfolio]

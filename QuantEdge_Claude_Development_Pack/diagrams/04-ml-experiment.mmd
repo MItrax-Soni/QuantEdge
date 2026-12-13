@@ -1,0 +1,15 @@
+flowchart TD
+ A[Choose universe and horizon] --> B[Load point-in-time data]
+ B --> C[Validate and adjust data]
+ C --> D[Build past-only features]
+ D --> E[Chronological train / validation / test]
+ E --> F[Fit naive baseline]
+ F --> G[Train selected model]
+ G --> H[Walk-forward evaluation]
+ H --> I[Metrics and uncertainty]
+ I --> J[Compare against baseline]
+ J --> K{Pass criteria?}
+ K -->|No| L[Record experiment; do not promote]
+ K -->|Yes| M[Register model version]
+ M --> N[Generate timestamped forecasts]
+ N --> O[Join later with actual outcomes]

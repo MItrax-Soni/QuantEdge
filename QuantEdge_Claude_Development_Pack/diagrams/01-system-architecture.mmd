@@ -1,0 +1,20 @@
+flowchart TB
+ U[User] --> FE[Next.js / TypeScript]
+ FE --> API[FastAPI]
+ API --> AUTH[Auth and Authorization]
+ API --> DATA[Market Data Service]
+ API --> Q[Quant Analytics]
+ API --> ML[ML Training and Inference]
+ API --> BT[Backtesting Engine]
+ API --> PR[Portfolio and Risk]
+ API --> PT[Paper Trading]
+ DATA --> EXT[Market Data Providers]
+ AUTH --> DB[(PostgreSQL)]
+ DATA --> DB
+ Q --> DB
+ ML --> ART[Model Artifacts]
+ ML --> DB
+ BT --> DB
+ PR --> DB
+ PT --> DB
+ API --> CACHE[Optional Cache / Job Queue]

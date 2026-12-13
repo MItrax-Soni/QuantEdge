@@ -1,0 +1,8 @@
+stateDiagram-v2
+ [*] --> Pending
+ Pending --> Rejected: Validation fails
+ Pending --> Cancelled: User cancels
+ Pending --> Filled: Simulated eligible fill
+ Filled --> [*]
+ Rejected --> [*]
+ Cancelled --> [*]

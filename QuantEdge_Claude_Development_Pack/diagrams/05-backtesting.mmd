@@ -1,0 +1,15 @@
+flowchart TD
+ A[Configure backtest] --> B[Validate inputs]
+ B --> C[Load market data and benchmark]
+ C --> D[Check data quality]
+ D --> E[Generate signal using available data]
+ E --> F[Advance simulation clock]
+ F --> G[Apply next eligible execution]
+ G --> H[Apply fees and slippage]
+ H --> I[Update cash, positions and equity]
+ I --> J[Record trades]
+ J --> K{More bars?}
+ K -->|Yes| F
+ K -->|No| L[Calculate metrics]
+ L --> M[Persist config, data reference and results]
+ M --> N[Render reproducible report]

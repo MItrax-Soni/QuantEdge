@@ -1,0 +1,15 @@
+flowchart TD
+ A[Request data] --> B[Resolve canonical instrument]
+ B --> C[Choose provider adapter]
+ C --> D[Fetch OHLCV]
+ D --> E{Valid response?}
+ E -->|No| F[Retry with backoff]
+ F --> G{Retries remain?}
+ G -->|Yes| D
+ G -->|No| H[Record provider error]
+ E -->|Yes| I[Normalize timezone and schema]
+ I --> J[Validate OHLCV and duplicates]
+ J --> K[Apply documented adjustment policy]
+ K --> L[Upsert bars]
+ L --> M[Record provenance and freshness]
+ M --> N[Expose through API]
