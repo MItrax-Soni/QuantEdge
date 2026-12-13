@@ -1,33 +1,46 @@
-# Secrets — never commit real environment files
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment & Secrets
 .env
 .env.*
 !.env.example
 
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-.mypy_cache/
-.ruff_cache/
-.pytest_cache/
-.coverage
-htmlcov/
-backend/artifacts/
+# Local DBs, temp files, logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+.tmp/
 backend/tests/.tmp/
+backend/artifacts/
 
-# Node / Next.js
-node_modules/
-frontend/.next/
-frontend/out/
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Frontend test output
 frontend/coverage/
 frontend/test-results/
 frontend/playwright-report/
 frontend/blob-report/
-*.tsbuildinfo
-next-env.d.ts
-
-# OS / editors
-.DS_Store
-Thumbs.db
+.coverage
+htmlcov/
 .idea/
-.vscode/
