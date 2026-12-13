@@ -71,6 +71,29 @@ def markets_overview(user: CurrentUser, db: DB, market: str | None = MarketQ) ->
     }
 
 
+@router.get("/markets/universe")
+def market_universe(
+    user: CurrentUser,
+    db: DB,
+    market: str | None = MarketQ,
+    exchange: str | None = Query(None, pattern="^(NSE|BSE|NYSE|NASDAQ)$"),
+    asset_type: str | None = Query(None, pattern="^(equity|etf|index)$"),
+    q: str = Query("", max_length=60),
+) -> list[dict]:
+    """Instrument master with latest stored snapshot (no live quotes)."""
+    stmt = select(Instrument).where(Instrument.is_active, Instrument.country == (market or user.default_market))
+    if exchange:
+        stmt = stmt.where(Instrument.exchange == exchange)
+    if asset_type:
+        stmt = stmt.where(Instrument.asset_type == asset_type)
+    if q.strip():
+        like = f"%{q.strip()}%"
+        stmt = stmt.where(or_(Instrument.symbol.ilike(like), Instrument.company_name.ilike(like)))
+    insts = list(db.execute(stmt.order_by(Instrument.asset_type.desc(), Instrument.symbol).limit(300)).scalars())
+    snaps = snapshots(db, insts)
+    return [{"instrument": InstrumentOut.model_validate(i).model_dump(), "snapshot": snaps[i.id]} for i in insts]
+
+
 @router.get("/markets/indices")
 def market_indices(user: CurrentUser, db: DB, market: str | None = MarketQ) -> list[dict]:
     q = select(Instrument).where(Instrument.asset_type == "index")
@@ -138,6 +161,13 @@ def search_instruments(
     up = term.upper()
     rows.sort(key=lambda i: (i.symbol.upper() != up, not i.symbol.upper().startswith(up), i.asset_type == "index", i.symbol))
     return rows[:limit]
+
+
+@router.get("/instruments/batch", response_model=list[InstrumentOut])
+def instruments_batch(user: CurrentUser, db: DB, ids: str = Query(..., max_length=2000, pattern=r"^\d+(,\d+)*$")) -> list[Instrument]:
+    """Metadata for a list of instrument ids (used to label ids in tables)."""
+    wanted = [int(x) for x in ids.split(",")][:200]
+    return list(db.execute(select(Instrument).where(Instrument.id.in_(wanted))).scalars())
 
 
 @router.get("/instruments/provider-search", dependencies=[Depends(expensive_limit)])

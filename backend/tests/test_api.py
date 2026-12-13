@@ -198,3 +198,21 @@ def test_rate_limit_on_expensive_endpoint(client, us_universe, monkeypatch):
         client.post(f"{API}/markets/refresh", headers=h, params={"market": "US", "indices_only": True})
     r = client.post(f"{API}/markets/refresh", headers=h, params={"market": "US", "indices_only": True})
     assert r.status_code == 429
+
+
+def test_universe_and_instrument_batch(client, us_universe):
+    h = register(client)
+    r = client.get("/api/v1/markets/universe", params={"market": "US", "asset_type": "equity"}, headers=h)
+    assert r.status_code == 200, r.text
+    symbols = {row["instrument"]["symbol"] for row in r.json()}
+    assert {"AAA", "BBB", "CCC"} <= symbols and "SPX" not in symbols
+    assert all("snapshot" in row for row in r.json())
+
+    ids = f"{us_universe['a'].id},{us_universe['bench'].id}"
+    r = client.get("/api/v1/instruments/batch", params={"ids": ids}, headers=h)
+    assert r.status_code == 200, r.text
+    assert sorted(i["symbol"] for i in r.json()) == ["AAA", "SPX"]
+    # Malformed id lists are rejected, and the route is not shadowed by /instruments/{id}.
+    assert client.get("/api/v1/instruments/batch", params={"ids": "1;DROP"}, headers=h).status_code == 422
+    client.cookies.clear()  # registration set a session cookie on the test client
+    assert client.get("/api/v1/markets/universe").status_code == 401
