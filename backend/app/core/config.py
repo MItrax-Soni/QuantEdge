@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
 from functools import lru_cache
 from pathlib import Path
+from typing import Annotated
 
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 
@@ -30,7 +32,8 @@ class Settings(BaseSettings):
     cookie_name: str = "qe_session"
     cookie_secure: bool = False
 
-    cors_origins: list[str] = ["http://localhost:3000"]
+    # Comma-separated in the environment (NoDecode: not parsed as JSON), e.g. "http://localhost:3000,https://app.example.com".
+    cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
 
     artifact_dir: Path = BACKEND_ROOT / "artifacts"
 
@@ -43,10 +46,22 @@ class Settings(BaseSettings):
     # Rate limiting (per user / per IP, per minute) for expensive endpoints
     expensive_rate_limit_per_minute: int = 20
 
+    @field_validator("database_url", mode="after")
+    @classmethod
+    def _psycopg_driver(cls, v: str) -> str:
+        # Hosted Postgres (Render, Heroku, Supabase, ...) hands out postgres:// or postgresql:// URLs, which SQLAlchemy
+        # would map to psycopg2. QuantEdge ships psycopg 3, so pin the driver explicitly.
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                return "postgresql+psycopg://" + v[len(prefix):]
+        return v
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, v: object) -> object:
-        if isinstance(v, str) and not v.strip().startswith("["):
+        if isinstance(v, str):
+            if v.strip().startswith("["):
+                return json.loads(v)
             return [o.strip() for o in v.split(",") if o.strip()]
         return v
 

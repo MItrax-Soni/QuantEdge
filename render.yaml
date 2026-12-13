@@ -1,0 +1,60 @@
+# Render Blueprint for QuantEdge (https://render.com/docs/blueprint-spec).
+# Creates: managed PostgreSQL, the FastAPI service (Docker) and the Next.js web service (Docker).
+# See docs/deployment.md for plan sizing, the one-instance constraint and post-deploy checks.
+
+databases:
+  - name: quantedge-db
+    databaseName: quantedge
+    user: quantedge
+    plan: basic-256mb
+    postgresMajorVersion: "17"
+    ipAllowList: [] # reachable only from Render services on the private network
+
+services:
+  - type: web
+    name: quantedge-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    # PyTorch + XGBoost + pandas need ~1-1.5 GB RAM while training; smaller plans will be OOM-killed.
+    plan: standard
+    # Exactly one instance: the background job runner and the rate limiter are in-process.
+    numInstances: 1
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL # postgresql://… is normalised to the psycopg 3 driver by the app
+        fromDatabase:
+          name: quantedge-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: CORS_ORIGINS # only needed for direct browser calls; the web app proxies same-origin
+        sync: false
+      - key: EXPENSIVE_RATE_LIMIT_PER_MINUTE
+        value: "20"
+      - key: ALPHA_VANTAGE_API_KEY # optional
+        sync: false
+    disk:
+      name: model-artifacts
+      mountPath: /data/artifacts
+      sizeGB: 2
+
+  - type: web
+    name: quantedge-web
+    runtime: docker
+    rootDir: frontend
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /login
+    envVars:
+      # Private-network host:port of the API. Render passes env vars to the Docker build as build args,
+      # which next.config.ts needs because rewrites are resolved at build time.
+      - key: API_INTERNAL_URL
+        fromService:
+          type: web
+          name: quantedge-api
+          property: hostport

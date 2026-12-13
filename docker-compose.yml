@@ -22,14 +22,15 @@ services:
     build:
       context: ./backend
     environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-quantedge}:${POSTGRES_PASSWORD:-quantedge_dev_password}@db:5432/${POSTGRES_DB:-quantedge}
       JWT_SECRET: ${JWT_SECRET:-change-me-in-env}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
       ALPHA_VANTAGE_API_KEY: ${ALPHA_VANTAGE_API_KEY:-}
       ARTIFACT_DIR: /data/artifacts
-      COOKIE_SECURE: "false"
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
     ports:
-      - "${API_PORT:-8000}:8000"
+      - "${API_PORT:-8010}:8000"
     volumes:
       - artifacts:/data/artifacts
     depends_on:

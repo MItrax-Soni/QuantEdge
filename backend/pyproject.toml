@@ -50,6 +50,7 @@ torch = [{ index = "pytorch-cpu" }]
 [tool.ruff]
 line-length = 110
 target-version = "py312"
+extend-exclude = ["migrations/versions"]  # Alembic-generated
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]

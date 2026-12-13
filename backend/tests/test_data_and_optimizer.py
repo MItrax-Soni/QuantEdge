@@ -103,3 +103,34 @@ def test_frontier_monotone():
     rets = [p["expected_return"] for p in fr]
     vols = [p["volatility"] for p in fr]
     assert rets == sorted(rets) and vols[-1] >= vols[0]
+
+
+def test_settings_parse_comma_separated_cors_origins(monkeypatch):
+    from app.core.config import Settings
+
+    monkeypatch.setenv("CORS_ORIGINS", "http://localhost:3000, https://app.example.com")
+    assert Settings().cors_origins == ["http://localhost:3000", "https://app.example.com"]
+
+
+def test_production_guard_rejects_dev_secrets(monkeypatch):
+    import pytest
+
+    from app.core.config import Settings
+
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("JWT_SECRET", "change-me")
+    with pytest.raises(RuntimeError):
+        Settings().assert_safe_for_production()
+    monkeypatch.setenv("JWT_SECRET", "x" * 48)
+    monkeypatch.setenv("COOKIE_SECURE", "true")
+    Settings().assert_safe_for_production()
+
+
+def test_settings_pin_psycopg3_driver_for_hosted_postgres_urls(monkeypatch):
+    from app.core.config import Settings
+
+    for raw in ("postgres://u:p@db.example:5432/qe", "postgresql://u:p@db.example:5432/qe"):
+        monkeypatch.setenv("DATABASE_URL", raw)
+        assert Settings().database_url == "postgresql+psycopg://u:p@db.example:5432/qe"
+    monkeypatch.setenv("DATABASE_URL", "sqlite:///x.db")
+    assert Settings().database_url == "sqlite:///x.db"

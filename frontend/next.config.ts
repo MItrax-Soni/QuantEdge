@@ -2,7 +2,9 @@ import type { NextConfig } from "next";
 
 // The browser only ever talks to this Next.js origin. /api/v1/* is proxied to the FastAPI service, so the
 // httpOnly session cookie stays first-party and no API origin/secret is exposed to client code.
-const API_INTERNAL_URL = process.env.API_INTERNAL_URL ?? "http://localhost:8010";
+// Accepts a full URL or a bare host:port (e.g. a Render private-network `hostport` reference).
+const rawApiUrl = (process.env.API_INTERNAL_URL ?? "http://localhost:8010").replace(/\/+$/, "");
+const API_INTERNAL_URL = /^https?:\/\//.test(rawApiUrl) ? rawApiUrl : `http://${rawApiUrl}`;
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
